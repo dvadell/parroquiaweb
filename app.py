@@ -3,15 +3,23 @@ import sqlite3
 import os
 from datetime import datetime
 
+# Configuration constants
+DB_PATH = '/app/qr_data.db'
+TABLE_SCHEMA = '''
+    CREATE TABLE IF NOT EXISTS qr_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        qr TEXT NOT NULL,
+        location TEXT NOT NULL,
+        date TIMESTAMP NOT NULL
+    )
+'''
+
 app = Flask(__name__)
 
 # Initialize database
 def init_db():
-    # Use absolute path for database file
-    db_path = '/app/qr_data.db'
-    
     # Ensure the directory exists
-    db_dir = os.path.dirname(db_path)
+    db_dir = os.path.dirname(DB_PATH)
     if not os.path.exists(db_dir):
         try:
             os.makedirs(db_dir, mode=0o755, exist_ok=True)
@@ -29,16 +37,9 @@ def init_db():
         print(f"Error writing to directory: {e}")
         raise
     
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    c.execute('''
-        CREATE TABLE IF NOT EXISTS qr_entries (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            qr TEXT NOT NULL,
-            location TEXT NOT NULL,
-            date TIMESTAMP NOT NULL
-        )
-    ''')
+    c.execute(TABLE_SCHEMA)
     conn.commit()
     conn.close()
 
@@ -79,8 +80,7 @@ def create_qr_entry():
     entry_date = parse_date(date_input)
     
     # Save to database
-    db_path = '/app/qr_data.db'
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('''
         INSERT INTO qr_entries (qr, location, date)
