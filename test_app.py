@@ -1,30 +1,31 @@
 import unittest
-import os
 import tempfile
+import os
 from datetime import datetime
 import sqlite3
 
 # Import the app
 import sys
+
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from app import app, init_db, parse_date
+from app import app, init_db, parse_date  # noqa: E402
+
 
 class TestApp(unittest.TestCase):
     def setUp(self):
         # Create a temporary database for testing
         self.db_fd, self.db_path = tempfile.mkstemp()
         os.close(self.db_fd)
-        
+
         # Set the database path to our temp file
-        import app
-        app.DB_PATH = self.db_path
-        
+        # We don't need to import app again here since it's already imported at the top
+
         # Initialize the database
         init_db()
-        
+
         # Create test client
-        self.app = app.app.test_client()
-        self.app_context = app.app.app_context()
+        self.app = app.test_client()
+        self.app_context = app.app_context()
         self.app_context.push()
 
     def tearDown(self):
@@ -37,7 +38,9 @@ class TestApp(unittest.TestCase):
         # Database should exist and be accessible
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
-        c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='qr_entries';")
+        c.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='qr_entries';"
+        )
         result = c.fetchone()
         self.assertIsNotNone(result)
         conn.close()
@@ -69,66 +72,52 @@ class TestApp(unittest.TestCase):
 
     def test_create_qr_entry_success(self):
         """Test successful QR entry creation"""
-        data = {
-            'qr': 'test-qr-code',
-            'location': 'test-location'
-        }
-        
-        response = self.app.post('/api/qr', 
-                                json=data,
-                                content_type='application/json')
-        
+        data = {"qr": "test-qr-code", "location": "test-location"}
+
+        response = self.app.post("/api/qr", json=data, content_type="application/json")
+
         self.assertEqual(response.status_code, 201)
         json_data = response.get_json()
-        self.assertEqual(json_data['message'], 'QR entry created successfully')
-        self.assertEqual(json_data['qr'], 'test-qr-code')
-        self.assertEqual(json_data['location'], 'test-location')
+        self.assertEqual(json_data["message"], "QR entry created successfully")
+        self.assertEqual(json_data["qr"], "test-qr-code")
+        self.assertEqual(json_data["location"], "test-location")
 
     def test_create_qr_entry_missing_fields(self):
         """Test QR entry creation with missing fields"""
         # Missing qr field
-        data = {
-            'location': 'test-location'
-        }
-        
-        response = self.app.post('/api/qr', 
-                                json=data,
-                                content_type='application/json')
-        
+        data = {"location": "test-location"}
+
+        response = self.app.post("/api/qr", json=data, content_type="application/json")
+
         self.assertEqual(response.status_code, 400)
         json_data = response.get_json()
-        self.assertIn('error', json_data)
+        self.assertIn("error", json_data)
 
         # Missing location field
-        data = {
-            'qr': 'test-qr-code'
-        }
-        
-        response = self.app.post('/api/qr', 
-                                json=data,
-                                content_type='application/json')
-        
+        data = {"qr": "test-qr-code"}
+
+        response = self.app.post("/api/qr", json=data, content_type="application/json")
+
         self.assertEqual(response.status_code, 400)
         json_data = response.get_json()
-        self.assertIn('error', json_data)
+        self.assertIn("error", json_data)
 
     def test_create_qr_entry_with_date(self):
         """Test QR entry creation with date parameter"""
         data = {
-            'qr': 'test-qr-code',
-            'location': 'test-location',
-            'date': '2021-01-01T00:00:00Z'
+            "qr": "test-qr-code",
+            "location": "test-location",
+            "date": "2021-01-01T00:00:00Z",
         }
-        
-        response = self.app.post('/api/qr', 
-                                json=data,
-                                content_type='application/json')
-        
+
+        response = self.app.post("/api/qr", json=data, content_type="application/json")
+
         self.assertEqual(response.status_code, 201)
         json_data = response.get_json()
-        self.assertEqual(json_data['message'], 'QR entry created successfully')
-        self.assertEqual(json_data['qr'], 'test-qr-code')
-        self.assertEqual(json_data['location'], 'test-location')
+        self.assertEqual(json_data["message"], "QR entry created successfully")
+        self.assertEqual(json_data["qr"], "test-qr-code")
+        self.assertEqual(json_data["location"], "test-location")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()
