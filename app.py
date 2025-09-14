@@ -13,7 +13,21 @@ def init_db():
     # Ensure the directory exists
     db_dir = os.path.dirname(db_path)
     if not os.path.exists(db_dir):
-        os.makedirs(db_dir)
+        try:
+            os.makedirs(db_dir, mode=0o755, exist_ok=True)
+        except Exception as e:
+            print(f"Error creating directory: {e}")
+            raise
+    
+    # Check if we can write to the directory
+    try:
+        test_file = os.path.join(db_dir, '.test_write')
+        with open(test_file, 'w') as f:
+            f.write('test')
+        os.remove(test_file)
+    except Exception as e:
+        print(f"Error writing to directory: {e}")
+        raise
     
     conn = sqlite3.connect(db_path)
     c = conn.cursor()
