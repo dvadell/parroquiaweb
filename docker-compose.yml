@@ -6,7 +6,6 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./qr_data.db:/app/qr_data.db
       - .:/app
     environment:
       - FLASK_ENV=production
