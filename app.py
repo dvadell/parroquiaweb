@@ -7,7 +7,15 @@ app = Flask(__name__)
 
 # Initialize database
 def init_db():
-    conn = sqlite3.connect('qr_data.db')
+    # Use absolute path for database file
+    db_path = '/app/qr_data.db'
+    
+    # Ensure the directory exists
+    db_dir = os.path.dirname(db_path)
+    if not os.path.exists(db_dir):
+        os.makedirs(db_dir)
+    
+    conn = sqlite3.connect(db_path)
     c = conn.cursor()
     c.execute('''
         CREATE TABLE IF NOT EXISTS qr_entries (
@@ -57,7 +65,8 @@ def create_qr_entry():
     entry_date = parse_date(date_input)
     
     # Save to database
-    conn = sqlite3.connect('qr_data.db')
+    db_path = '/app/qr_data.db'
+    conn = sqlite3.connect(db_path)
     c = conn.cursor()
     c.execute('''
         INSERT INTO qr_entries (qr, location, date)
