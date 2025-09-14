@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  qr-app:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./qr_data.db:/app/qr_data.db
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped
