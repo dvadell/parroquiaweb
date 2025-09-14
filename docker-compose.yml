@@ -1,14 +1,8 @@
-version: '3.8'
-
 services:
   qr-app:
-    image: python:3.9-slim
+    build: .
     ports:
       - "5000:5000"
-    volumes:
-      - .:/app
     environment:
       - FLASK_ENV=production
-    working_dir: /app
-    command: bash -c "pip install flask && python app.py"
     restart: unless-stopped
